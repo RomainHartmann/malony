@@ -1,355 +1,129 @@
-const Discord = require('discord.js');
-module.exports = {
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, ComponentType, ChannelType, MessageFlags, PermissionFlagsBits } from 'discord.js';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { playLogo } from '../utils/guesslogo.js';
+
+export default {
     name: 'guesslogo',
     description: 'Playing to guess the logo',
     category: 'Fun',
     cooldown: 10,
-    botPermissions: [{ name: "Manage Threads", perm: Discord.PermissionsBitField.Flags.ManageThreads }, { name: "View Channels", perm: Discord.PermissionsBitField.Flags.ViewChannel }],
+    botPermissions: [{ name: "Manage Threads", perm: PermissionFlagsBits.ManageThreads }, { name: "Create Private Threads", perm: PermissionFlagsBits.CreatePrivateThreads }, { name: "View Channels", perm: PermissionFlagsBits.ViewChannel }, { name: "Send Messages in Threads", perm: PermissionFlagsBits.SendMessagesInThreads }, { name: "Attach Files", perm: PermissionFlagsBits.AttachFiles }],
     run: async (client, interaction, language) => {
 
-        interaction.editReply({
-            embeds: [
-                new Discord.EmbedBuilder()
-                    .setColor("Grey")
-                    .setDescription(client.langs("guessLogo", language).message.replace("{user}", interaction.user))
-                    .setFooter({ text: `1 ${client.langs("utils", language).player}` })
-            ],
-            components: [
-                new Discord.ActionRowBuilder()
-                    .addComponents(
-                        new Discord.ButtonBuilder()
-                            .setCustomId('join')
-                            .setLabel(client.langs("utils", language).join)
-                            .setStyle(Discord.ButtonStyle.Primary)
-                    )
-                    .addComponents(
-                        new Discord.ButtonBuilder()
-                            .setCustomId('leave')
-                            .setLabel(client.langs("utils", language).leave)
-                            .setStyle(Discord.ButtonStyle.Secondary)
-                    )
-                    .addComponents(
-                        new Discord.ButtonBuilder()
-                            .setCustomId('start')
-                            .setLabel(client.langs("utils", language).start)
-                            .setStyle(Discord.ButtonStyle.Secondary)
-                    )
-                    .addComponents(
-                        new Discord.ButtonBuilder()
-                            .setCustomId('cancel')
-                            .setLabel(client.langs("utils", language).cancel)
-                            .setStyle(Discord.ButtonStyle.Secondary)
-                    )
-            ]
-        });
+        const t = client.langs("guessLogo", language);
+        const u = client.langs("utils", language);
+        const players = [interaction.user.id];
 
-        const message = await interaction.fetchReply();
-        const filter = b => message.id == b.message.id;
-        const collector2 = interaction.channel.createMessageComponentCollector({
-            componentType: Discord.ComponentType.Button,
-            time: 300000,
-            filter
-        });
-        const leaderboard = [];
-        const logos = [];
-        let players = [interaction.user.id];
-        let round = 0;
-        let rounds;
-        let started;
+        const lobbyEmbed = () => new EmbedBuilder()
+            .setColor("Grey")
+            .setDescription(t.message.replace("{user}", interaction.user))
+            .setFooter({ text: `${players.length} ${u.player}${players.length !== 1 ? "s" : ""}` });
+        const lobbyRow = (disabled = false) => new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId('join').setLabel(u.join).setStyle(ButtonStyle.Primary).setDisabled(disabled),
+            new ButtonBuilder().setCustomId('leave').setLabel(u.leave).setStyle(ButtonStyle.Secondary).setDisabled(disabled),
+            new ButtonBuilder().setCustomId('start').setLabel(u.start).setStyle(ButtonStyle.Secondary).setDisabled(disabled),
+            new ButtonBuilder().setCustomId('cancel').setLabel(u.cancel).setStyle(ButtonStyle.Secondary).setDisabled(disabled)
+        );
+        const ephemeral = (color, description) => ({ flags: MessageFlags.Ephemeral, embeds: [new EmbedBuilder().setColor(color).setDescription(description)] });
+
         let thread;
         try {
+            if (!interaction.channel?.threads) throw new Error('no threads');
             thread = await interaction.channel.threads.create({
-                name: `${client.langs("guessLogo", language).game} - ${interaction.user.username}`,
+                name: `${t.game} - ${interaction.user.username}`,
                 autoArchiveDuration: 1440,
                 reason: 'Guess Logo command',
-                type: Discord.ChannelType.PrivateThread
+                type: ChannelType.PrivateThread
             });
         } catch {
-            return await interaction.editReply({
-                embeds: [
-                    new Discord.EmbedBuilder()
-                        .setColor(client.config.redcolor)
-                        .setDescription(client.langs("guessLogo", language).errorThread)
-                ],
-                components: []
-            });
+            return await interaction.editReply({ embeds: [new EmbedBuilder().setColor(client.config.redcolor).setDescription(t.errorThread)], components: [] });
         }
-        thread.send(client.langs("guessLogo", language).wait);
-        await thread.members.add(interaction.user.id);
-        collector2.on('collect', async button => {
-            let error = false;
-            if (button.customId == 'join') {
-                if (!players.includes(button.user.id)) {
-                    await thread.members.add(button.user.id).catch(() => {
-                        error = true;
-                        return button.reply({
-                            embeds: [
-                                new Discord.EmbedBuilder()
-                                    .setColor(client.config.redcolor)
-                                    .setDescription(client.langs("guessLogo", language).threadNotExist)
-                            ],
-                            ephemeral: true
-                        }).catch(() => { });
-                    });
-                    if (error) return;
-                    players.push(button.user.id);
-                    button.reply({
-                        embeds: [
-                            new Discord.EmbedBuilder()
-                                .setColor(client.config.color)
-                                .setDescription(client.langs("guessLogo", language).info.replace("{thread}", thread))
-                        ],
-                        ephemeral: true
-                    }).catch(() => { });
-                    await interaction.editReply({
-                        embeds: [
-                            new Discord.EmbedBuilder()
-                                .setColor("Grey")
-                                .setDescription(client.langs("guessLogo", language).message.replace("{user}", interaction.user))
-                                .setFooter({ text: `${players.length} ${client.langs("utils", language).player}${players.length !== 1 ? "s" : ""}` })
-                        ]
-                    });
-                } else {
-                    return button.reply({
-                        embeds: [
-                            new Discord.EmbedBuilder()
-                                .setColor(client.config.redcolor)
-                                .setDescription(client.langs("guessLogo", language).alreadyJoined)
-                        ],
-                        ephemeral: true
-                    }).catch(() => { });
-                };
-            } else if (button.customId == 'leave') {
-                if (button.user.id == interaction.user.id) return button.reply({
-                    embeds: [
-                        new Discord.EmbedBuilder()
-                            .setColor(client.config.redcolor)
-                            .setDescription(client.langs("guessLogo", language).hostLeave)
-                    ],
-                    ephemeral: true
-                });
-                if (players.includes(button.user.id)) {
-                    await thread.members.remove(button.user.id).catch(() => {
-                        error = true;
-                        return button.reply({
-                            embeds: [
-                                new Discord.EmbedBuilder()
-                                    .setColor(client.config.redcolor)
-                                    .setDescription(client.langs("guessLogo", language).threadNotExist)
-                            ],
-                            ephemeral: true
-                        }).catch(() => { });
-                    });
-                    if (error) return;
-                    const index = players.indexOf(button.user.id);
-                    if (index > -1) {
-                        players.splice(index, 1);
-                    }
-                    button.reply({
-                        embeds: [
-                            new Discord.EmbedBuilder()
-                                .setColor(client.config.redcolor)
-                                .setDescription(client.langs("guessLogo", language).leave)
-                        ],
-                        ephemeral: true
-                    }).catch(() => { });
-                    await interaction.editReply({
-                        embeds: [
-                            new Discord.EmbedBuilder()
-                                .setColor("Grey")
-                                .setDescription(client.langs("guessLogo", language).message.replace("{user}", interaction.user))
-                                .setFooter({ text: `${players.length} ${client.langs("utils", language).player}${players.length !== 1 ? "s" : ""}` })
-                        ]
-                    });
-                } else {
-                    return button.reply({
-                        embeds: [
-                            new Discord.EmbedBuilder()
-                                .setColor(client.config.redcolor)
-                                .setDescription(client.langs("guessLogo", language).notJoined)
-                        ],
-                        ephemeral: true
-                    }).catch(() => { });
-                };
-            } else if (button.customId == 'start') {
-                if (button.user.id != interaction.user.id) return button.reply({
-                    embeds: [
-                        new Discord.EmbedBuilder()
-                            .setColor(client.config.redcolor)
-                            .setDescription(client.langs("guessLogo", language).cant)
-                    ],
-                    ephemeral: true
-                });
-                else if (players.length < 2) return button.reply({
-                    embeds: [
-                        new Discord.EmbedBuilder()
-                            .setColor(client.config.redcolor)
-                            .setDescription(client.langs("guessLogo", language).notEnoughPlayers)
-                    ],
-                    ephemeral: true
-                }).catch(() => { });
-                else if (!client.channels.cache.get(thread.id)) {
-                    started = true;
-                    collector2.stop();
-                    return await interaction.editReply({
-                        embeds: [
-                            new Discord.EmbedBuilder()
-                                .setColor(client.config.redcolor)
-                                .setDescription(client.langs("guessLogo", language).threadNotExist)
-                        ],
-                        components: [],
-                        files: []
-                    });
-                }
-                await interaction.editReply({
-                    embeds: [
-                        new Discord.EmbedBuilder()
-                            .setColor(client.config.color)
-                            .setDescription(client.langs("guessLogo", language).start)
-                    ],
-                    components: [],
-                    files: []
-                });
-                button.reply({
-                    embeds: [
-                        new Discord.EmbedBuilder()
-                            .setColor(client.config.color)
-                            .setDescription(client.langs("guessLogo", language).rounds)
-                    ],
-                    components: [
-                        new Discord.ActionRowBuilder()
-                            .addComponents(
-                                new Discord.StringSelectMenuBuilder()
-                                    .setCustomId('rounds')
-                                    .setPlaceholder(client.langs("guessLogo", language).select)
-                                    .addOptions([
-                                        {
-                                            label: '5',
-                                            value: '5',
-                                        },
-                                        {
-                                            label: '10',
-                                            value: '10',
-                                        },
-                                        {
-                                            label: '25',
-                                            value: '25'
-                                        },
-                                        {
-                                            label: '50',
-                                            value: '50'
-                                        }
-                                    ])
-                            )
-                    ],
-                    ephemeral: true
-                }).catch(() => { });
-                const filter = i => i.user.id == interaction.user.id && i.customId == 'rounds' && message.id == i.message.reference.messageId;
-                const collector3 = interaction.channel.createMessageComponentCollector({
-                    componentType: Discord.ComponentType.StringSelect,
-                    time: 60000,
-                    max: 1,
-                    filter
-                });
-                collector3.on('collect', async select => {
-                    if (collector2.ended) return;
-                    rounds = select.values[0];
-                    await select.deferUpdate();
-                    button.editReply({
-                        embeds: [
-                            new Discord.EmbedBuilder()
-                                .setColor(client.config.color)
-                                .setDescription(client.langs("guessLogo", language).info.replace("{thread}", thread))
-                        ],
-                        components: [],
-                        ephemeral: true
-                    }).catch(() => { });
-                    started = true;
-                    collector2.stop();
-                    thread.send({
-                        embeds: [
-                            new Discord.EmbedBuilder()
-                                .setColor(client.config.color)
-                                .setDescription(client.langs("guessLogo", language).starting)
-                        ]
-                    }).then((m) => setTimeout(() => {
-                        m.delete();
-                        client.utils.playLogo(0, client, language, thread, interaction, message, round, rounds, logos, leaderboard);
-                    }, 5000));
-                    await interaction.editReply({
-                        embeds: [
-                            new Discord.EmbedBuilder()
-                                .setColor(client.config.color)
-                                .setDescription(client.langs("guessLogo", language).ingame)
-                        ]
-                    });
-                });
-            } else if (button.customId == 'cancel') {
-                if (button.user.id != interaction.user.id) return button.reply({
-                    embeds: [
-                        new Discord.EmbedBuilder()
-                            .setColor(client.config.redcolor)
-                            .setDescription(client.langs("guessLogo", language).cant)
-                    ],
-                    ephemeral: true
-                }).catch(() => { });
-                started = true;
-                collector2.stop();
-                await interaction.editReply({
-                    embeds: [
-                        new Discord.EmbedBuilder()
-                            .setColor("#FFDA83")
-                            .setDescription(client.langs("utils", language).cmdCancel)
-                    ],
-                    components: [],
-                    files: []
-                });
-                await thread.delete().catch(() => { });
+        try {
+            await thread.send(t.wait);
+            await thread.members.add(interaction.user.id);
+        } catch {
+            await thread.delete().catch(() => { });
+            return await interaction.editReply({ embeds: [new EmbedBuilder().setColor(client.config.redcolor).setDescription(t.errorThread)], components: [] });
+        }
+
+        const message = await interaction.editReply({ embeds: [lobbyEmbed()], components: [lobbyRow()] });
+        const collector = message.createMessageComponentCollector({ componentType: ComponentType.Button, time: 300000 });
+        let started = false;
+
+        collector.on('collect', async (button) => {
+            const isHost = button.user.id === interaction.user.id;
+
+            if (button.customId === 'join') {
+                if (players.includes(button.user.id)) return button.reply(ephemeral(client.config.redcolor, t.alreadyJoined)).catch(() => { });
+                const ok = await thread.members.add(button.user.id).then(() => true, () => false);
+                if (!ok) return button.reply(ephemeral(client.config.redcolor, t.threadNotExist)).catch(() => { });
+                players.push(button.user.id);
+                await button.update({ embeds: [lobbyEmbed()] }).catch(() => { });
+                return button.followUp(ephemeral(client.config.color, t.info.replace("{thread}", thread))).catch(() => { });
             }
+
+            if (button.customId === 'leave') {
+                if (isHost) return button.reply(ephemeral(client.config.redcolor, t.hostLeave)).catch(() => { });
+                if (!players.includes(button.user.id)) return button.reply(ephemeral(client.config.redcolor, t.notJoined)).catch(() => { });
+                await thread.members.remove(button.user.id).catch(() => { });
+                players.splice(players.indexOf(button.user.id), 1);
+                await button.update({ embeds: [lobbyEmbed()] }).catch(() => { });
+                return button.followUp(ephemeral(client.config.redcolor, t.leave)).catch(() => { });
+            }
+
+            if (!isHost) return button.reply(ephemeral(client.config.redcolor, t.cant)).catch(() => { });
+
+            if (button.customId === 'cancel') {
+                started = true;
+                collector.stop('cancel');
+                await button.update({ embeds: [new EmbedBuilder().setColor("#FFDA83").setDescription(u.cmdCancel)], components: [] }).catch(() => { });
+                return thread.delete().catch(() => { });
+            }
+
+            if (players.length < 2) return button.reply(ephemeral(client.config.redcolor, t.notEnoughPlayers)).catch(() => { });
+            if (!client.channels.cache.get(thread.id)) {
+                started = true;
+                collector.stop('thread');
+                return button.update({ embeds: [new EmbedBuilder().setColor(client.config.redcolor).setDescription(t.threadNotExist)], components: [] }).catch(() => { });
+            }
+
+            const roundsId = `guesslogo-rounds:${message.id}`;
+            const picker = await button.reply({
+                flags: MessageFlags.Ephemeral,
+                embeds: [new EmbedBuilder().setColor(client.config.color).setDescription(t.rounds)],
+                components: [new ActionRowBuilder().addComponents(
+                    new StringSelectMenuBuilder()
+                        .setCustomId(roundsId)
+                        .setPlaceholder(t.select)
+                        .addOptions(['5', '10', '25', '50'].map((v) => ({ label: v, value: v })))
+                )]
+            }).then(() => true, () => false);
+            if (!picker) return;
+
+            const select = await button.channel.awaitMessageComponent({
+                componentType: ComponentType.StringSelect,
+                time: 60000,
+                filter: (i) => i.customId === roundsId && i.user.id === interaction.user.id
+            }).catch(() => null);
+            if (!select) return;
+            if (collector.ended) return select.reply(ephemeral(client.config.redcolor, t.tooLong)).catch(() => { });
+
+            started = true;
+            collector.stop('start');
+            const rounds = Number(select.values[0]);
+            await select.update({ embeds: [new EmbedBuilder().setColor(client.config.color).setDescription(t.info.replace("{thread}", thread))], components: [] }).catch(() => { });
+            await message.edit({ embeds: [new EmbedBuilder().setColor(client.config.color).setDescription(t.ingame)], components: [] }).catch(() => { });
+
+            const starting = await thread.send({ embeds: [new EmbedBuilder().setColor(client.config.color).setDescription(t.starting)] }).catch(() => null);
+            await sleep(5000);
+            await starting?.delete().catch(() => { });
+            await playLogo(client, language, thread, message, rounds).catch((e) => client.logs.error(e));
         });
-        collector2.on('end', async () => {
+
+        collector.on('end', async () => {
             if (started) return;
             await thread.delete().catch(() => { });
-            await interaction.editReply({
-                embeds: [
-                    new Discord.EmbedBuilder()
-                        .setColor(client.config.redcolor)
-                        .setDescription(client.langs("guessLogo", language).tooLong)
-                ],
-                components: [
-                    new Discord.ActionRowBuilder()
-                        .addComponents(
-                            new Discord.ButtonBuilder()
-                                .setCustomId('join')
-                                .setLabel(client.langs("utils", language).join)
-                                .setStyle(Discord.ButtonStyle.Primary)
-                                .setDisabled(true)
-                        )
-                        .addComponents(
-                            new Discord.ButtonBuilder()
-                                .setCustomId('leave')
-                                .setLabel(client.langs("utils", language).leave)
-                                .setStyle(Discord.ButtonStyle.Secondary)
-                                .setDisabled(true)
-                        )
-                        .addComponents(
-                            new Discord.ButtonBuilder()
-                                .setCustomId('start')
-                                .setLabel(client.langs("utils", language).start)
-                                .setStyle(Discord.ButtonStyle.Secondary)
-                                .setDisabled(true)
-                        )
-                        .addComponents(
-                            new Discord.ButtonBuilder()
-                                .setCustomId('cancel')
-                                .setLabel(client.langs("utils", language).cancel)
-                                .setStyle(Discord.ButtonStyle.Secondary)
-                                .setDisabled(true)
-                        )
-                ]
-            }).catch(() => { });
-
+            await interaction.editReply({ embeds: [new EmbedBuilder().setColor(client.config.redcolor).setDescription(t.tooLong)], components: [lobbyRow(true)] }).catch(() => { });
         });
-
     }
 };
