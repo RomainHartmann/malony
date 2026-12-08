@@ -45,6 +45,7 @@ test('logos.json', () => {
         return Object.keys(entry)[0];
     });
     assert.equal(new Set(keys).size, keys.length);
-    for (const key of keys.filter((k) => k.startsWith('https://'))) assert.doesNotThrow(() => new URL(key), key);
+    for (const key of keys) assert.equal(new URL(key).protocol, 'https:', key);
+    assert.equal(keys.some((k) => k.includes('clearbit')), false);
     assert.equal(keys.some((k) => k.includes('peakpx.com') || k.includes('electricnews.fr')), false);
 });
