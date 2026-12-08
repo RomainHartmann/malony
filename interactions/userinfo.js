@@ -1,46 +1,47 @@
-const Discord = require('discord.js');
-module.exports = {
+import { EmbedBuilder, ApplicationCommandType, ApplicationCommandOptionType } from 'discord.js';
+import { resolveTarget } from '../utils/members.js';
+
+const ts = (ms) => Math.floor(ms / 1000);
+
+export default {
     name: 'userinfo',
     description: 'Gives all the information about a user',
     category: 'General',
-    type: Discord.ApplicationCommandType.User,
+    type: ApplicationCommandType.User,
     options: [
         {
             name: 'user',
-            type: Discord.ApplicationCommandOptionType.User,
+            type: ApplicationCommandOptionType.User,
             description: 'Which user\'s data do you want to see?',
             required: false
         }
     ],
     run: async (client, interaction, language) => {
 
-        const user = interaction.options.getUser('user') || interaction.user;
-        const member = interaction.guild.members.cache.get(user.id);
-        if (!member) return interaction.editReply({
-            embeds: [
-                new Discord.EmbedBuilder()
-                    .setColor(client.config.redcolor)
-                    .setDescription(client.langs("utils", language).userNotFound)
-            ]
+        const { user, member } = resolveTarget(interaction);
+        if (!member) return await interaction.editReply({
+            embeds: [new EmbedBuilder().setColor(client.config.redcolor).setDescription(client.langs("utils", language).userNotFound)]
         });
 
-        interaction.editReply({
+        const t = client.langs("userinfo", language);
+        const roles = member.roles.cache.filter((r) => r.id !== interaction.guild.id);
+
+        await interaction.editReply({
             embeds: [
-                new Discord.EmbedBuilder()
-                    .setThumbnail(user.displayAvatarURL({ dynamic: true, size: 1024 }))
+                new EmbedBuilder()
+                    .setThumbnail(user.displayAvatarURL({ size: 1024 }))
                     .setColor(client.config.color)
-                    .setTitle(client.langs("userinfo", language).user)
+                    .setTitle(t.user)
                     .setDescription(
-                        `**${client.langs("userinfo", language).username} :** \`${user.username}\` (${user})\n` +
+                        `**${t.username} :** \`${user.username}\` (${user})\n` +
                         `**ID :** \`${user.id}\`\n` +
-                        `**${client.langs("userinfo", language).joinedDiscord} :** <t:${parseInt(user.createdTimestamp / 1000)}:f> (<t:${parseInt(user.createdTimestamp / 1000)}:R>)\n\n` +
-                        `**${client.langs("userinfo", language).joinedServer} :** <t:${parseInt(member.joinedTimestamp / 1000)}:f> (<t:${parseInt(member.joinedTimestamp / 1000)}:R>)\n` +
-                        `**Roles (${member.roles.cache.size - 1}) :** ${member.roles.cache.filter(r => r.name !== "@everyone").map(r => `${r}`).slice(0, 10).join(", ")} ${member.roles.cache.size - 1 > 10 ? client.langs("utils", language).others : ""}`
+                        `**${t.joinedDiscord} :** <t:${ts(user.createdTimestamp)}:f> (<t:${ts(user.createdTimestamp)}:R>)\n\n` +
+                        (member.joinedTimestamp ? `**${t.joinedServer} :** <t:${ts(member.joinedTimestamp)}:f> (<t:${ts(member.joinedTimestamp)}:R>)\n` : "") +
+                        `**Roles (${roles.size}) :** ${roles.map((r) => `${r}`).slice(0, 10).join(", ")} ${roles.size > 10 ? client.langs("utils", language).others : ""}`
                     )
                     .setFooter({ text: client.user.username, iconURL: client.user.displayAvatarURL() })
                     .setTimestamp()
             ]
         });
-
     }
 };

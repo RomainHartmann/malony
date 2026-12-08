@@ -1,15 +1,20 @@
-const Discord = require('discord.js');
-module.exports = {
+import { EmbedBuilder, ApplicationCommandOptionType, PermissionFlagsBits } from 'discord.js';
+
+export default {
     name: 'clear',
     description: 'Delete a specific amount of messages',
     category: 'Moderation',
-    memberPermissions: [{ name: "Manage Messages", perm: Discord.PermissionsBitField.Flags.ManageMessages }],
-    botPermissions: [{ name: "Manage Messages", perm: Discord.PermissionsBitField.Flags.ManageMessages }, { name: "View Channels", perm: Discord.PermissionsBitField.Flags.ViewChannel }],
+    memberPermissions: [{ name: "Manage Messages", perm: PermissionFlagsBits.ManageMessages }],
+    botPermissions: [
+        { name: "Manage Messages", perm: PermissionFlagsBits.ManageMessages },
+        { name: "View Channels", perm: PermissionFlagsBits.ViewChannel },
+        { name: "Read Message History", perm: PermissionFlagsBits.ReadMessageHistory }
+    ],
     options: [
         {
             name: 'number',
             description: 'The number of messages to delete',
-            type: Discord.ApplicationCommandOptionType.Integer,
+            type: ApplicationCommandOptionType.Integer,
             min_value: 1,
             max_value: 100,
             required: true
@@ -17,30 +22,22 @@ module.exports = {
     ],
     run: async (client, interaction, language) => {
 
-        const number = interaction.options.getInteger('number');
+        const number = Math.max(1, Math.min(interaction.options.getInteger('number', true), 100));
+        const t = client.langs("clear", language);
 
-        const messages = await interaction.channel.messages.fetch({
-            limit: Math.min(number, 100),
-            before: interaction.id,
-        });
-
-        await interaction.channel.bulkDelete(messages, true).then((r) => {
-            interaction.editReply({
+        try {
+            const messages = await interaction.channel.messages.fetch({ limit: number, before: interaction.id });
+            const deleted = await interaction.channel.bulkDelete(messages, true);
+            const n = deleted.size;
+            await interaction.editReply({
                 embeds: [
-                    new Discord.EmbedBuilder()
+                    new EmbedBuilder()
                         .setColor(client.config.greencolor)
-                        .setDescription(`${client.langs("clear", language).message.replace("{number}", r.size).replace("{s}", r.size !== 1 ? "s" : "")}${r.size !== number ? `, ${client.langs("clear", language).information.toLowerCase()}` : ""}`)
+                        .setDescription(`${t.message.replace("{number}", n).replace("{s}", n !== 1 ? "s" : "")}${n !== number ? `, ${t.information.toLowerCase()}` : ""}`)
                 ]
             });
-        }).catch(() => {
-            interaction.editReply({
-                embeds: [
-                    new Discord.EmbedBuilder()
-                        .setColor(client.config.redcolor)
-                        .setDescription(client.langs("clear", language).error)
-                ]
-            });
-        });
-
+        } catch {
+            await interaction.editReply({ embeds: [new EmbedBuilder().setColor(client.config.redcolor).setDescription(t.error)] }).catch(() => { });
+        }
     }
-}
+};

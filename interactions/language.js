@@ -1,85 +1,47 @@
-const Discord = require('discord.js');
-module.exports = {
+import { EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, ComponentType, PermissionFlagsBits } from 'discord.js';
+
+export default {
     name: 'language',
     description: 'Select the language of the bot',
     category: 'General',
-    memberPermissions: [{ name: "Administrator", perm: Discord.PermissionsBitField.Flags.Administrator }],
+    memberPermissions: [{ name: "Administrator", perm: PermissionFlagsBits.Administrator }],
     run: async (client, interaction, language) => {
 
-        interaction.editReply({
-            embeds: [
-                new Discord.EmbedBuilder()
-                    .setColor(client.config.color)
-                    .setDescription(client.langs("language", language).select)
-            ],
-            components: [
-                new Discord.ActionRowBuilder()
-                    .addComponents(
-                        new Discord.StringSelectMenuBuilder()
-                            .setCustomId('language')
-                            .setPlaceholder(client.langs("language", language).select)
-                            .addOptions([
-                                {
-                                    label: 'English (US)',
-                                    value: 'en',
-                                    default: language === 'en'
-                                },
-                                {
-                                    label: 'Français',
-                                    value: 'fr',
-                                    default: language === 'fr'
-                                }
+        const menu = (disabled) => new ActionRowBuilder().addComponents(
+            new StringSelectMenuBuilder()
+                .setCustomId('language')
+                .setPlaceholder(client.langs("language", language).select)
+                .setDisabled(disabled)
+                .addOptions([
+                    { label: 'English (US)', value: 'en', default: language === 'en' },
+                    { label: 'Français', value: 'fr', default: language === 'fr' }
+                ])
+        );
 
-                            ])
-                    )
-            ]
+        const message = await interaction.editReply({
+            embeds: [new EmbedBuilder().setColor(client.config.color).setDescription(client.langs("language", language).select)],
+            components: [menu(false)]
         });
 
-        const message = await interaction.fetchReply();
-        const filter = (i) => i.user.id === interaction.user.id && i.customId === 'language' && i.message.id === message.id;
-        const collector = interaction.channel.createMessageComponentCollector({ filter, time: 900000 });
+        const collector = message.createMessageComponentCollector({
+            componentType: ComponentType.StringSelect,
+            filter: (i) => i.user.id === interaction.user.id && i.customId === 'language',
+            time: 600000,
+            max: 1
+        });
 
         collector.on('collect', async (i) => {
-            if (language !== i.values[0]) {
-                client.db.prepare("UPDATE guilds SET language = ? WHERE id = ?").run(i.values[0], interaction.guild.id);
-            }
-            i.update({
-                embeds: [
-                    new Discord.EmbedBuilder()
-                        .setColor(client.config.greencolor)
-                        .setDescription(client.langs("language", i.values[0]).set)
-                ],
+            const chosen = i.values[0];
+            if (language !== chosen) client.db.prepare("UPDATE guilds SET language = ? WHERE id = ?").run(chosen, interaction.guild.id);
+            await i.update({
+                embeds: [new EmbedBuilder().setColor(client.config.greencolor).setDescription(client.langs("language", chosen).set)],
                 components: []
-            });
+            }).catch(() => { });
         });
 
-
         collector.on('end', (collected, reason) => {
-            if (reason === 'time') return;
-            interaction.editReply({
-                components: [
-                    new Discord.ActionRowBuilder()
-                        .addComponents(
-                            new Discord.StringSelectMenuBuilder()
-                                .setCustomId('language')
-                                .setPlaceholder(client.langs("language", language).select)
-                                .setDisabled(true)
-                                .addOptions([
-                                    {
-                                        label: 'English (US)',
-                                        value: 'en',
-                                        default: language === 'en'
-                                    },
-                                    {
-                                        label: 'Français',
-                                        value: 'fr',
-                                        default: language === 'fr'
-                                    }
-
-                                ])
-                        )
-                ]
-            }).catch(() => { });
+            if (reason !== 'time') return;
+            interaction.editReply({ components: [menu(true)] }).catch(() => { });
         });
     }
 };

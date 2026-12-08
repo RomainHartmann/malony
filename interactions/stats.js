@@ -1,28 +1,29 @@
-const Discord = require('discord.js');
-const package = require(`${process.cwd()}/package.json`);
-module.exports = {
+import { EmbedBuilder, version as djsVersion } from 'discord.js';
+import pkg from '../package.json' with { type: 'json' };
+
+export default {
     name: 'stats',
     description: 'View the bot stats',
     category: 'General',
     cooldown: 10,
     run: async (client, interaction, language) => {
 
-        interaction.editReply({
+        const t = client.langs("stats", language);
+        await interaction.editReply({
             embeds: [
-                new Discord.EmbedBuilder()
+                new EmbedBuilder()
                     .setColor(client.config.color)
                     .setTitle('Stats')
-                    .setFooter({ text: `${client.user.username} v${package.version}`, iconURL: client.user.displayAvatarURL({ dynamic: false }) })
+                    .setFooter({ text: `${client.user.username} v${pkg.version}`, iconURL: client.user.displayAvatarURL({ forceStatic: true }) })
                     .addFields(
-                        { name: `${client.langs("stats", language).servers} :`, value: client.guilds.cache.size.toString(), inline: true },
-                        { name: `${client.langs("stats", language).users} :`, value: client.guilds.cache.reduce((acc, guild) => acc + guild.memberCount, 0).toString(), inline: true },
-                        { name: `${client.langs("stats", language).commands} :`, value: client.application.commands.cache.size.toString(), inline: true },
+                        { name: `${t.servers} :`, value: client.guilds.cache.size.toString(), inline: true },
+                        { name: `${t.users} :`, value: client.guilds.cache.reduce((acc, guild) => acc + guild.memberCount, 0).toString(), inline: true },
+                        { name: `${t.commands} :`, value: client.interactions.size.toString(), inline: true },
                         { name: 'node.js :', value: process.version, inline: true },
-                        { name: 'discord.js :', value: package.dependencies["discord.js"].replace("^", ""), inline: true },
+                        { name: 'discord.js :', value: djsVersion, inline: true },
                         { name: 'Uptime :', value: client.utils.duration(client, language, process.uptime() * 1000), inline: true }
                     )
             ]
         });
-
     }
 };
