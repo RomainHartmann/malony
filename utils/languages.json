@@ -55,6 +55,14 @@
         "en": "**{member} has join the server!**",
         "fr": "**{member} a rejoint le serveur !**"
     },
+    "welcomeSetup": {
+        "en": "Welcome messages rely on Discord's own join messages: in the server settings, choose a system messages channel that I can see and turn on the random welcome message sent when someone joins.",
+        "fr": "Les messages de bienvenue reposent sur les messages d'arrivée de Discord : dans les paramètres du serveur, choisissez un salon des messages système que je peux voir et activez le message de bienvenue aléatoire envoyé quand quelqu'un rejoint le serveur."
+    },
+    "welcomeUnavailable": {
+        "en": "Welcome messages are currently unavailable: Discord no longer lets me see when a member joins a server.",
+        "fr": "Les messages de bienvenue sont actuellement indisponibles : Discord ne me permet plus de voir quand un membre rejoint un serveur."
+    },
     "language": {
         "en": {
             "select": "Please select a language",
@@ -86,11 +94,23 @@
     "blockLinks": {
         "en": {
             "discord": "{user}, Discord links are not allowed on this server!",
-            "all": "{user}, Links are not allowed on this server!"
+            "all": "{user}, Links are not allowed on this server!",
+            "automodDiscord": "Discord invite links are not allowed on this server!",
+            "automodAll": "Links are not allowed on this server!",
+            "needManageGuild": "I need the `Manage Server` permission to manage the AutoMod rule that blocks links.",
+            "automodFailed": "I could not create or update the AutoMod rule. Check that I have the `Manage Server` permission and that this server has not reached its limit of 6 custom keyword rules, then try again.",
+            "removeRuleByHand": "I could not delete the AutoMod rule \"Malony - Block links\": delete it yourself in the AutoMod settings of this server, otherwise Discord keeps blocking links.",
+            "exemptInfo": "Links are now blocked by Discord AutoMod. Members with `Administrator` or `Manage Server` are never blocked."
         },
         "fr": {
             "discord": "{user}, Les liens discord ne sont pas autorisés sur ce serveur !",
-            "all": "{user}, Les liens ne sont pas autorisés sur ce serveur !"
+            "all": "{user}, Les liens ne sont pas autorisés sur ce serveur !",
+            "automodDiscord": "Les liens d'invitation Discord ne sont pas autorisés sur ce serveur !",
+            "automodAll": "Les liens ne sont pas autorisés sur ce serveur !",
+            "needManageGuild": "J'ai besoin de la permission `Gérer le serveur` pour gérer la règle AutoMod qui bloque les liens.",
+            "automodFailed": "Je n'ai pas pu créer ou mettre à jour la règle AutoMod. Vérifiez que j'ai la permission `Gérer le serveur` et que ce serveur n'a pas atteint sa limite de 6 règles de mots-clés personnalisées, puis réessayez.",
+            "removeRuleByHand": "Je n'ai pas pu supprimer la règle AutoMod « Malony - Block links » : supprimez-la vous-même dans les paramètres AutoMod de ce serveur, sinon Discord continuera de bloquer les liens.",
+            "exemptInfo": "Les liens sont maintenant bloqués par l'AutoMod de Discord. Les membres ayant `Administrateur` ou `Gérer le serveur` ne sont jamais bloqués."
         }
     },
     "mention": {
@@ -114,7 +134,8 @@
             "alreadyEnabled": "The module is already set up!",
             "disabled": "The module is disabled!",
             "nowDisabled": "The module is now disabled!",
-            "alreadyDisabled": "The module is already disabled!"
+            "alreadyDisabled": "The module is already disabled!",
+            "mentionNotAllowed": "You need the `Mention @everyone, @here and All Roles` permission to make me ping {role}."
         },
         "fr": {
             "enabled": "Super, le module **{name}** est activé !",
@@ -122,7 +143,8 @@
             "alreadyEnabled": "Le module est déjà activé !",
             "disabled": "Le module est désactivé !",
             "nowDisabled": "Le module est maintenant désactivé !",
-            "alreadyDisabled": "Le module est déjà désactivé !"
+            "alreadyDisabled": "Le module est déjà désactivé !",
+            "mentionNotAllowed": "Vous devez avoir la permission `Mentionner @everyone, @here et tous les rôles` pour me faire mentionner {role}."
         }
     },
     "ytNotifier": {
@@ -130,13 +152,15 @@
             "invalidLink": "Please provide a valid youtube channel link!\nExample: `https://www.youtube.com/channel/{id}`",
             "invalidTxtChannel": "Please provide a valid text channel!",
             "invalidChannelId": "The channel ID is invalid!",
-            "enabled": "Good, the module is set up for {channel}"
+            "enabled": "Good, the module is set up for {channel}",
+            "missingPermissions": "I need the `View Channel` and `Send Messages` permissions in {channel}!"
         },
         "fr": {
             "invalidLink": "Veuillez fournir un lien valide pour la chaîne youtube !\nExemple: `https://www.youtube.com/channel/{id}`",
             "invalidTxtChannel": "Veuillez fournir un channel textuel valide !",
             "invalidChannelId": "Le channel ID est invalide !",
-            "enabled": "Super, le module est activé pour {channel}"
+            "enabled": "Super, le module est activé pour {channel}",
+            "missingPermissions": "J'ai besoin des permissions `Voir le salon` et `Envoyer des messages` dans {channel} !"
         }
     },
     "avatar": {
@@ -176,7 +200,7 @@
     "guessLogo": {
         "en": {
             "game": "Guess Logo",
-            "message": "<:join:1052641045361479710> {user} is hosting a **Guess Logo**.\n<:script:1052640492019535872> Rules: A logo will appear and you will have 60 seconds to guess which brand it belongs to. The first one to find it wins a point.",
+            "message": "<:join:1052641045361479710> {user} is hosting a **Guess Logo**.\n<:script:1052640492019535872> Rules: A logo will appear and you will have 60 seconds to guess which brand it belongs to: press the **Answer** button and type your guess. The first one to find it wins a point.",
             "wait": "waiting for the host",
             "info": "The game will take place in this channel {thread}!",
             "start": "The host chooses the parameters",
@@ -186,6 +210,10 @@
             "ingame": "Game in progress",
             "brand": "What is the brand?",
             "close": "You are close!",
+            "wrong": "Wrong answer, try again!",
+            "tooLate": "Too late, this round is over!",
+            "noLogo": "No logo could be loaded, the game is over.",
+            "answer": "Answer",
             "win": "{user} won!",
             "lose": "You have lost, it was **{brand}**!",
             "end": "Game finished",
@@ -202,7 +230,7 @@
         },
         "fr": {
             "game": "Devine le logo",
-            "message": "<:join:1052641045361479710> {user} lance un **Devine le logo**.\n<:script:1052640492019535872> Règles: Un logo apparaîtra et vous aurez 60 secondes pour deviner à quelle marque il appartient. Celui qui le trouve en premier gagne un point.",
+            "message": "<:join:1052641045361479710> {user} lance un **Devine le logo**.\n<:script:1052640492019535872> Règles: Un logo apparaîtra et vous aurez 60 secondes pour deviner à quelle marque il appartient : appuyez sur le bouton **Répondre** et tapez votre réponse. Celui qui le trouve en premier gagne un point.",
             "wait": "en attente de l'hôte",
             "info": "Le jeu aura lieu dans ce channel {thread} !",
             "start": "L'hôte choisit les paramètres",
@@ -212,6 +240,10 @@
             "ingame": "Jeu en cours",
             "brand": "Quelle est la marque ?",
             "close": "Tu es proche !",
+            "wrong": "Mauvaise réponse, réessaie !",
+            "tooLate": "Trop tard, cette manche est terminée !",
+            "noLogo": "Aucun logo n'a pu être chargé, la partie est terminée.",
+            "answer": "Répondre",
             "win": "{user} a gagné !",
             "lose": "Dommage, c'était **{brand}** !",
             "end": "Jeu terminé",
