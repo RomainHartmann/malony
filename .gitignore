@@ -3,7 +3,9 @@ config.js
 commands/eval.js
 commands/reload.js
 commands/stats.js
-package-lock.json
-.env
+.env*
+!.env.example
 /utils/datas.json
 **/*.sqlite*
+.DS_Store
+/utils/db/
