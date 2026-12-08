@@ -28,8 +28,10 @@ test('intents and package manifest', () => {
     const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
     assert.equal(pkg.type, 'module');
     assert.deepEqual(Object.keys(pkg.dependencies), ['discord.js']);
-    assert.ok(pkg.overrides?.undici);
-    assert.ok(existsSync(path.join(root, 'package-lock.json')));
+    assert.match(pkg.packageManager, /^pnpm@\d+\.\d+\.\d+$/);
+    assert.match(readFileSync(path.join(root, 'pnpm-workspace.yaml'), 'utf8'), /^\s+undici: /m);
+    assert.ok(existsSync(path.join(root, 'pnpm-lock.yaml')));
+    assert.equal(existsSync(path.join(root, 'package-lock.json')), false);
 });
 
 test('config.example.js has every key', () => {
