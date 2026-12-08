@@ -15,19 +15,19 @@
         "https://www.1min30.com/wp-content/uploads/2018/01/Logo-Nestl%C3%A9.jpg": "Nestlé"
     },
     {
-        "nike.com": "Nike"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Logo_NIKE.svg/500px-Logo_NIKE.svg.png": "Nike"
     },
     {
-        "adidas.com": "Adidas"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Adidas_2022_logo.svg/500px-Adidas_2022_logo.svg.png": "Adidas"
     },
     {
         "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTg3b424KMResChHxyl_wwTuPcnWHwtLdLD95aEl8Wnz-6sm8sr": "Reebok"
     },
     {
-        "puma.com": "Puma"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Puma-logo-%28text%29.svg/500px-Puma-logo-%28text%29.svg.png": "Puma"
     },
     {
-        "converse.com": "Converse"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Converse_logo.svg/960px-Converse_logo.svg.png": "Converse"
     },
     {
         "https://fr.louisvuitton.com/images/is/image/lv/1/PP_VP_L/louis-vuitton-sac-passy-toile-monogram-sacs-%C3%A0-main--M45592_PM1_Detail%20view.jpg": "Louis Vuitton"
@@ -48,19 +48,19 @@
         "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcSceP9SixvkvsrHns7CDaUeG-D9H-wrGhitqm3AWq8nmcn_1_pg": "Rolex"
     },
     {
-        "uniqlo.com": "Uniqlo"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/UNIQLO_logo.svg/500px-UNIQLO_logo.svg.png": "Uniqlo"
     },
     {
-        "victoriassecret.com": "Victoria's Secret"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Victoria%27s_Secret_logo.svg/960px-Victoria%27s_Secret_logo.svg.png": "Victoria's Secret"
     },
     {
-        "apple.com": "Apple"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Apple_logo_black.svg/500px-Apple_logo_black.svg.png": "Apple"
     },
     {
-        "amazon.com": "Amazon"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Amazon_logo.svg/500px-Amazon_logo.svg.png": "Amazon"
     },
     {
-        "google.com": "Google"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Google_2015_logo.svg/500px-Google_2015_logo.svg.png": "Google"
     },
     {
         "https://assets.mofoprod.net/network/images/discord.width-250.jpg": "Discord"
@@ -78,79 +78,76 @@
         "https://www.1min30.com/wp-content/uploads/2018/09/Symbole-Android.jpg": "Android"
     },
     {
-        "microsoft.com": "Microsoft"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Microsoft_logo_%282012%29.svg/500px-Microsoft_logo_%282012%29.svg.png": "Microsoft"
     },
     {
         "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXXyvkW6Oovi6SWazbDUwIbTb_ZFhlu8HSVjc1huGyBaHS8CJ8": "Walmart"
     },
     {
-        "facebook.com": "Facebook"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/2023_Facebook_icon.svg/500px-2023_Facebook_icon.svg.png": "Facebook"
     },
     {
         "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2zL_GVQwn1tVBG5NyqM_a6feLYToX8WOQjQ": "Huawei"
     },
     {
-        "mcdonalds.com": "Mcdonald's"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/McDonald%27s_Golden_Arches.svg/500px-McDonald%27s_Golden_Arches.svg.png": "Mcdonald's"
     },
     {
-        "mastercard.com": "Mastercard"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/500px-Mastercard-logo.svg.png": "Mastercard"
     },
     {
         "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRJKA_kxsX4KG6V3wKa8ZUj3qu6mdoNowucunOgqeBc5SA-GzRM": "Nvidia"
     },
     {
-        "coca-cola.com": "Coca-Cola"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/960px-Coca-Cola_logo.svg.png": "Coca-Cola"
     },
     {
-        "Instagram.com": "Instagram"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Instagram_icon.png/500px-Instagram_icon.png": "Instagram"
     },
     {
         "https://www.1min30.com/wp-content/uploads/2017/09/Paypal-logo.jpg": "PayPal"
     },
     {
-        "netflix.com": "Netflix"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Netflix_2015_logo.svg/500px-Netflix_2015_logo.svg.png": "Netflix"
     },
     {
-        "starbucks.com": "Starbucks"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/YouTube_full-color_icon_%282017%29.svg/500px-YouTube_full-color_icon_%282017%29.svg.png": "Youtube"
     },
     {
-        "youtube.com": "Youtube"
-    },
-    {
-        "tiktok.com": "TikTok"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Tiktok_icon.svg/500px-Tiktok_icon.svg.png": "TikTok"
     },
     {
         "https://logos-marques.com/wp-content/uploads/2021/02/Logo-Tesla.jpg": "Tesla"
     },
     {
-        "linkedin.com": "Linkedin"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/LinkedIn_icon.svg/960px-LinkedIn_icon.svg.png": "Linkedin"
     },
     {
-        "amd.com": "AMD"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/AMD_Logo.svg/500px-AMD_Logo.svg.png": "AMD"
     },
     {
-        "americanexpress.com": "American Express"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/American_Express_logo_%282018%29.svg/500px-American_Express_logo_%282018%29.svg.png": "American Express"
     },
     {
-        "toyota.com": "Toyota"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Toyota_carlogo.svg/960px-Toyota_carlogo.svg.png": "Toyota"
     },
     {
         "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQehbVKPzuTNcHUkb-up4aarrV2d4B6eXqZIb3urnTD4AHeiLnQXgfBqat7L5FXgrHpd88": "Mercedes-Benz"
     },
     {
-        "mi.com": "Xiaomi"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Xiaomi_logo_%282021-%29.svg/500px-Xiaomi_logo_%282021-%29.svg.png": "Xiaomi"
     },
     {
-        "uber.com": "Uber"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Uber_logo_2018.svg/960px-Uber_logo_2018.svg.png": "Uber"
     },
     {
-        "chase.com": "Chase"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Chase_logo_2007.svg/500px-Chase_logo_2007.svg.png": "Chase"
     },
     {
         "https://play-lh.googleusercontent.com/KxeSAjPTKliCErbivNiXrd6cTwfbqUJcbSRPe_IBVK_YmwckfMRS1VIHz-5cgT09yMo": "Snapchat"
     },
     {
-        "spotify.com": "Spotify"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Spotify_logo_without_text.svg/960px-Spotify_logo_without_text.svg.png": "Spotify"
     },
     {
         "https://www.turbo.fr/sites/default/files/2018-01/volkswagen_1.png": "Volkswagen"
@@ -177,10 +174,10 @@
         "https://corporate.target.com/_media/TargetCorp/Press/B-roll%20and%20Press%20Materials/Logos/Target_Bullseye-Logo_Red.jpg?preset=640w": "Target"
     },
     {
-        "sony.com": "Sony"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Sony_logo.svg/960px-Sony_logo.svg.png": "Sony"
     },
     {
-        "pepsi.com": "Pepsi"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Pepsi_logo_2014.svg/500px-Pepsi_logo_2014.svg.png": "Pepsi"
     },
     {
         "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Wikipedia_logo_%28svg%29.svg/960px-Wikipedia_logo_%28svg%29.svg.png": "Wikipedia"
