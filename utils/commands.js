@@ -1,9 +1,7 @@
 import { ApplicationCommandType, ApplicationIntegrationType, InteractionContextType } from 'discord.js';
 
-// "avatar" -> "Avatar": name of the user context-menu twin of a command.
 export const contextMenuName = (name) => name.toLowerCase().replace(/(^\w{1})|(\s+\w{1})/g, (letter) => letter.toUpperCase());
 
-// API payloads of one command file: the slash command and, when "type" is User, its context-menu twin.
 export function toCommandData(command) {
     const shared = {
         contexts: [InteractionContextType.Guild],

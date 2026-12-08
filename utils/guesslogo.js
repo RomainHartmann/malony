@@ -7,7 +7,6 @@ const MAX_LOGO_BYTES = 8 * 1024 * 1024;
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 const ROUND_TIME = 60000;
 
-// Downloads a logo. null when the source is unusable: network error, timeout, redirect, not an image, too big.
 async function loadLogo(url) {
     try {
         const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(8000) });

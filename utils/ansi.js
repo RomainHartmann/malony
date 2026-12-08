@@ -1,6 +1,5 @@
 import { styleText } from 'node:util';
 
-// Same detection as Node itself (TTY, NO_COLOR, NODE_DISABLE_COLORS, FORCE_COLOR).
 export const supportsColor = styleText('bold', 'x') !== 'x';
 
 const rgb = (color) => {

@@ -4,7 +4,6 @@ import path from 'node:path';
 export const root = path.join(import.meta.dirname, '..', '..');
 const SKIP = new Set(['node_modules', 'test', '.git']);
 
-// Every .js file of the repository except dependencies, tests and the private config.js.
 export function sourceFiles(dir = root) {
     const out = [];
     for (const entry of readdirSync(dir, { withFileTypes: true })) {

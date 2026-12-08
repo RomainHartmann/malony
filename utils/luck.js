@@ -6,7 +6,6 @@ export const LUCK_TIERS = [
 
 const inFlight = new Map();
 
-// Returns the three luck roles in tier order, creating any that are missing.
 export async function ensureLuckRoles(guild) {
     if (inFlight.has(guild.id)) return inFlight.get(guild.id);
     const promise = (async () => {

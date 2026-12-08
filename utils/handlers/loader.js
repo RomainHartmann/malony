@@ -4,7 +4,6 @@ import { pathToFileURL } from 'node:url';
 
 const root = path.join(import.meta.dirname, '..', '..');
 
-// Imports every .js file of a project folder. A file that fails to load is logged and skipped.
 async function loadFolder(client, folder) {
     const directory = path.join(root, folder);
     const files = (await readdir(directory)).filter((file) => file.endsWith('.js')).sort();
@@ -38,7 +37,6 @@ export default async function loader(client) {
             client.logs.error(`${file}: error on the handler of the event.`);
             continue;
         }
-        // the event name is the file name: events/clientReady.js -> "clientReady"
         client[module.once ? 'once' : 'on'](path.basename(file, '.js'), module.default.bind(null, client));
     }
 }

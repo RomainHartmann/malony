@@ -8,7 +8,6 @@ const DatabaseSync = sqlite.Database ?? sqlite.DatabaseSync;
 // Node 24 throws on undefined parameters, Node 26 stores NULL: normalise.
 const clean = (params) => params.map((value) => (value === undefined ? null : value));
 
-// Opens (or creates) a SQLite file and exposes prepare().get/all/run, pragma, exec and close.
 export function openDatabase(file) {
     mkdirSync(path.dirname(file), { recursive: true });
     const db = new DatabaseSync(file, { timeout: 5000 });

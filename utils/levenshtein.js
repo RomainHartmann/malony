@@ -1,5 +1,3 @@
-// true when a and b differ by at most one inserted, deleted or substituted character
-// (same result as "levenshtein distance <= 1", in a single pass).
 export function withinOneEdit(a, b) {
     if (a === b) return true;
     if (Math.abs(a.length - b.length) > 1) return false;

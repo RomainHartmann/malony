@@ -28,7 +28,6 @@ if (!body.length) {
     process.exit(1);
 }
 
-// Validate: unique names per type
 const seen = new Map();
 for (const payload of body) {
     const key = `${payload.type}:${payload.name}`;

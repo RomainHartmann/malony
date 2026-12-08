@@ -14,7 +14,6 @@ const between = (text, open, close) => {
     return end === -1 ? null : text.slice(start + open.length, end);
 };
 
-// XML text of a channel feed, or null (invalid id, unknown channel, network error, timeout, oversized body).
 export async function fetchFeed(channelId) {
     if (!isChannelId(channelId)) return null;
     try {
@@ -33,7 +32,6 @@ export async function fetchFeed(channelId) {
     }
 }
 
-// Videos of a channel feed, newest first: [{ id, url }]. null when the text is not a feed.
 // Not a general XML parser: it only reads the fixed layout of YouTube's Atom feed, in linear time.
 export function parseFeed(xml) {
     if (typeof xml !== 'string' || xml.length > MAX_FEED_LENGTH || !xml.includes('<feed')) return null;

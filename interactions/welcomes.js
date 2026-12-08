@@ -1,6 +1,5 @@
 import { EmbedBuilder, ApplicationCommandOptionType, PermissionFlagsBits, GuildSystemChannelFlags } from 'discord.js';
 
-// Welcomes are triggered by Discord's own join message, which needs a visible system channel with join notifications on.
 function joinMessagesWork(guild) {
     const channel = guild.systemChannel;
     return !!channel
