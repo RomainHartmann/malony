@@ -1,5 +1,4 @@
 import { hour } from '../interactions/rpsdaily.js';
-import { migrateBlockLinks } from '../utils/automod.js';
 
 export const once = true;
 
@@ -35,6 +34,4 @@ export default async (client) => {
             client.logs.action(`Tempchannels - Deleted ${c.id} from the database`);
         }
     }
-
-    migrateBlockLinks(client);
 };

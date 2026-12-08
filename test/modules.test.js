@@ -63,7 +63,7 @@ test('utils load and expose their API', async () => {
     for (const name of ['isActive', 'start', 'stop', 'subscribe', 'unsubscribe', 'flush']) assert.equal(typeof notifier[name], 'function', name);
 
     const automod = await load('utils/automod.js');
-    for (const name of ['findBlockLinksRule', 'enableBlockLinks', 'disableBlockLinks', 'migrateBlockLinks']) assert.equal(typeof automod[name], 'function', name);
+    for (const name of ['findBlockLinksRule', 'enableBlockLinks', 'disableBlockLinks']) assert.equal(typeof automod[name], 'function', name);
     assert.equal(automod.BLOCK_LINKS_RULE_NAME, 'Malony - Block links');
 
     const luck = await load('utils/luck.js');
