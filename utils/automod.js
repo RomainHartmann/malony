@@ -46,28 +46,3 @@ export async function disableBlockLinks(guild) {
         return false;
     }
 }
-
-export async function migrateBlockLinks(client) {
-    if (client.db.pragma('user_version')[0].user_version >= 1) return;
-    const rows = client.db.prepare("SELECT id, blockLinks, language FROM guilds WHERE blockLinks IS NOT NULL").all();
-    let created = 0;
-    let skipped = 0;
-    let failed = 0;
-    for (const row of rows) {
-        try {
-            const guild = client.guilds.cache.get(row.id);
-            if (!guild) { skipped++; client.logs.info(`AutoMod migration: guild ${row.id} not cached, skipped`); continue; }
-            const me = guild.members.me;
-            if (!me?.permissions.has(0x20n)) { skipped++; client.logs.info(`AutoMod migration: guild ${guild.name} lacks Manage Server, skipped`); continue; }
-            const existing = await findBlockLinksRule(guild).catch(() => null);
-            if (existing) { skipped++; continue; }
-            const ok = await enableBlockLinks(client, guild, row.blockLinks, null);
-            if (ok) created++; else { failed++; client.logs.info(`AutoMod migration: guild ${guild.name} enableBlockLinks failed`); }
-        } catch {
-            failed++;
-        }
-        await new Promise((r) => setTimeout(r, 1000));
-    }
-    client.db.pragma('user_version = 1');
-    client.logs.info(`AutoMod migration done: created=${created} skipped=${skipped} failed=${failed}`);
-}
