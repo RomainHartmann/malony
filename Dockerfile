@@ -1,9 +1,11 @@
 # Node.js 26 "Lithium" (Active LTS). The patch version is pinned on purpose: bump it deliberately.
 FROM node:26.14.0-alpine3.25 AS deps
 WORKDIR /app
-COPY package.json package-lock.json .npmrc ./
+# Must match "packageManager" in package.json (Node 26 no longer bundles corepack).
+RUN npm install -g pnpm@12.26.0
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # Exact versions and integrity hashes from the committed lockfile; the build fails on any known vulnerability.
-RUN npm ci --omit=dev && npm audit --omit=dev && npm audit signatures
+RUN pnpm install --frozen-lockfile --prod && pnpm audit --prod && pnpm audit signatures
 
 FROM node:26.14.0-alpine3.25
 ENV NODE_ENV=production

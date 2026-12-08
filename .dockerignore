@@ -1,8 +1,8 @@
 # Allow-list: ignore everything, then re-include what the bot needs at runtime.
 *
 !package.json
-!package-lock.json
-!.npmrc
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
 !index.js
 !config.js
 !config.example.js

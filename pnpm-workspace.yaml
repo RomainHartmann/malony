@@ -1,0 +1,5 @@
+engineStrict: true
+ignoreScripts: true
+savePrefix: ''
+overrides:
+  undici: ^6.29.2

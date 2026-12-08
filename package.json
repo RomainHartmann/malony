@@ -5,6 +5,7 @@
     "private": true,
     "type": "module",
     "main": "index.js",
+    "packageManager": "pnpm@12.26.0",
     "engines": {
         "node": ">=24"
     },
@@ -12,7 +13,7 @@
         "start": "node index.js",
         "lint": "eslint . --max-warnings 0",
         "test": "node --test \"test/**/*.test.js\"",
-        "audit": "npm audit && npm audit --omit=dev && npm audit signatures",
+        "audit": "pnpm audit && pnpm audit --prod && pnpm audit signatures",
         "deploy": "node scripts/deployCommands.js"
     },
     "author": "RomainHartmann",
@@ -24,8 +25,5 @@
         "@eslint/js": "10.0.1",
         "eslint": "10.16.0",
         "globals": "17.15.0"
-    },
-    "overrides": {
-        "undici": "^6.29.2"
     }
 }
