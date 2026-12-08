@@ -1,28 +1,20 @@
-const Discord = require("discord.js");
-const chalk = require('chalk');
-module.exports = async client => {
+import { EmbedBuilder, Events } from 'discord.js';
+import { dim, gray, yellow } from '../ansi.js';
 
-    const embed = new Discord.EmbedBuilder().setTitle('New Error').setColor(client.config.color);
-
-    process.on('unhandledRejection', async error => {
-        console.log(chalk.yellow.dim('\n\n─ UNHANDLED REJECTION ─'));
-        console.log(error.stack ? chalk.gray(String(error.stack)) : chalk.gray(String(error)));
-        console.log(chalk.yellow.dim('─ UNHANDLED REJECTION ─\n\n\n'));
-        const channel = await client.channels.cache.get(client.config.channelsOwner.channelLogsErrors);
+export default function extraevents(client) {
+    function report(title, error) {
+        const text = error?.stack ? String(error.stack) : String(error);
+        console.log(yellow(dim(`\n\n${title}`)));
+        console.log(gray(text));
+        console.log(yellow(dim(`${title}\n\n\n`)));
+        const channel = client.channels.cache.get(client.config.channelsOwner.channelLogsErrors);
         if (channel) {
-            embed.setDescription(`\`\`\`${error.stack ? String(error.stack) : String(error)}\`\`\``)
-            channel.send({ embeds: [embed] }).catch(() => { });
+            const description = `\`\`\`${text.slice(0, 4000)}\`\`\``;
+            channel.send({ embeds: [new EmbedBuilder().setTitle('New Error').setColor(client.config.color).setDescription(description)] }).catch(() => { });
         }
-    });
-    process.on('uncaughtException', async error => {
-        console.log(chalk.yellow.dim('\n\n- UNCAUGHT EXCEPTION -'));
-        console.log(error.stack ? chalk.gray(String(error.stack)) : chalk.gray(String(error)));
-        console.log(chalk.yellow.dim('- UNCAUGHT EXCEPTION -\n\n\n'));
-        const channel = await client.channels.cache.get(client.config.channelsOwner.channelLogsErrors);
-        if (channel) {
-            embed.setDescription(`\`\`\`${error.stack ? String(error.stack) : String(error)}\`\`\``)
-            channel.send({ embeds: [embed] }).catch((e) => { console.log(e) });
-        }
-    });
+    }
 
+    process.on('unhandledRejection', (error) => report('─ UNHANDLED REJECTION ─', error));
+    process.on('uncaughtException', (error) => report('- UNCAUGHT EXCEPTION -', error));
+    client.on(Events.Error, (error) => report('- CLIENT ERROR -', error));
 }
