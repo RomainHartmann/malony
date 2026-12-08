@@ -93,8 +93,6 @@
     },
     "blockLinks": {
         "en": {
-            "discord": "{user}, Discord links are not allowed on this server!",
-            "all": "{user}, Links are not allowed on this server!",
             "automodDiscord": "Discord invite links are not allowed on this server!",
             "automodAll": "Links are not allowed on this server!",
             "needManageGuild": "I need the `Manage Server` permission to manage the AutoMod rule that blocks links.",
@@ -103,8 +101,6 @@
             "exemptInfo": "Links are now blocked by Discord AutoMod. Members with `Administrator` or `Manage Server` are never blocked."
         },
         "fr": {
-            "discord": "{user}, Les liens discord ne sont pas autorisés sur ce serveur !",
-            "all": "{user}, Les liens ne sont pas autorisés sur ce serveur !",
             "automodDiscord": "Les liens d'invitation Discord ne sont pas autorisés sur ce serveur !",
             "automodAll": "Les liens ne sont pas autorisés sur ce serveur !",
             "needManageGuild": "J'ai besoin de la permission `Gérer le serveur` pour gérer la règle AutoMod qui bloque les liens.",
