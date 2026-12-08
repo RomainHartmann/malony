@@ -1,81 +1,65 @@
-const Discord = require('discord.js');
-module.exports = {
+import { EmbedBuilder, PermissionFlagsBits } from 'discord.js';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { LUCK_TIERS, ensureLuckRoles } from '../utils/luck.js';
+
+export default {
     name: 'luck',
     description: 'Check your luck',
     category: 'Fun',
     cooldown: 900,
-    botPermissions: [{ name: "Manage Roles", perm: Discord.PermissionsBitField.Flags.ManageRoles }],
+    botPermissions: [{ name: "Manage Roles", perm: PermissionFlagsBits.ManageRoles }],
     run: async (client, interaction, language) => {
 
-        client.db.prepare("UPDATE members SET usingLuckCommand = usingLuckCommand + 1 WHERE guildId = ? AND id = ?").run(interaction.guild.id, interaction.user.id);
+        const guild = interaction.guild;
+        const userId = interaction.user.id;
+        const key = `${userId}:${guild.id}`;
 
-        let level = 0;
-        const all = [
-            { role: { name: 'Lucky🎉', color: '#1cedce' }, slice: 100 },
-            { role: { name: 'Lucky🎉🎉', color: '#1ce6ed' }, slice: 200 },
-            { role: { name: 'Lucky👑', color: '#eaed1c' }, slice: 300 }
-        ]
+        let roles;
+        try {
+            roles = await ensureLuckRoles(guild);
+        } catch {
+            client.cooldowns.get('luck')?.delete(key);
+            return await interaction.editReply({
+                embeds: [new EmbedBuilder().setColor(client.config.redcolor).setDescription(client.langs("luck", language).noPerms)]
+            });
+        }
 
-        const data = [];
-        all.map((r, i) => {
-            const lr = interaction.guild.roles.cache.find((role) => role.name === r.role.name);
-            if (!lr) {
-                interaction.guild.roles.create({ name: r.role.name, color: r.role.color, permissions: [], reason: "Luck command" }).then((role) => {
-                    return data.push({ luckRole: role, hasRole: interaction.member.roles.cache.get(role.id), role: r.role });
-                });
-            } else {
-                return data.push({ luckRole: lr, hasRole: interaction.member.roles.cache.get(lr.id), role: r.role });
-            }
-        });
+        const db = client.db.prepare('SELECT * FROM members WHERE guildId = ? AND id = ?').get(guild.id, userId);
+        const level = db?.levelLuckCommand || 0;
 
-        const db = client.db.prepare('SELECT * FROM members WHERE guildId = ? AND id = ?').get(interaction.guild.id, interaction.user.id);
-        level = db?.levelLuckCommand || 0;
+        const me = guild.members.me;
+        if (me && (me.roles.highest.rawPosition < roles[0].rawPosition || (roles[level] && me.roles.highest.rawPosition < roles[level].rawPosition))) {
+            client.cooldowns.get('luck')?.delete(key);
+            return await interaction.editReply({
+                embeds: [new EmbedBuilder().setColor(client.config.redcolor).setDescription(client.langs("luck", language).noPerms)]
+            });
+        }
 
-        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+        client.db.prepare("UPDATE members SET usingLuckCommand = usingLuckCommand + 1 WHERE guildId = ? AND id = ?").run(guild.id, userId);
 
-        setTimeout(async () => {
+        const tier = LUCK_TIERS[level] ?? LUCK_TIERS[2];
+        const number1 = Math.floor(Math.random() * tier.slice) + 1;
+        const number2 = Math.floor(Math.random() * tier.slice) + 1;
 
-            const number1 = Math.floor(Math.random() * (all[level]?.slice || all[2].slice)) + 1;
-            const number2 = Math.floor(Math.random() * (all[level]?.slice || all[2].slice)) + 1;
+        const titleText = client.langs("luck", language).title;
+        const finalDescription = (level >= 3 ? client.langs("luck", language).description2 : client.langs("luck", language).description)
+            .replace("{number1}", number1).replace("{number2}", number2).replace("{role}", tier.role.name);
 
-            if ((data[0]?.luckRole && data[level]?.luckRole) && (interaction.guild.members.me.roles.highest.rawPosition < data[0].luckRole.rawPosition || interaction.guild.members.me.roles.highest.rawPosition < data[level]?.luckRole?.rawPosition)) {
-                return interaction.editReply({
-                    embeds: [
-                        new Discord.EmbedBuilder()
-                            .setColor(client.config.redcolor)
-                            .setDescription(client.langs("luck", language).noPerms)
-                    ]
-                });
-            }
+        const buildEmbed = (description) => new EmbedBuilder().setColor("Grey").setAuthor({ name: titleText }).setDescription(description);
 
-            const titleText = client.langs("luck", language).title;
-            const finalDescription = (level >= 3 ? client.langs("luck", language).description2 : client.langs("luck", language).description).replace("{number1}", number1).replace("{number2}", number2).replace("{role}", all[level]?.role.name || all[0].role.name);
+        await interaction.editReply({ embeds: [buildEmbed("🎲")] }).catch(() => { });
+        await sleep(600);
+        await interaction.editReply({ embeds: [buildEmbed("🎲 🎲")] }).catch(() => { });
+        await sleep(600);
+        await interaction.editReply({ embeds: [buildEmbed("🎲 🎲 🎲")] }).catch(() => { });
+        await sleep(600);
+        await interaction.editReply({ embeds: [buildEmbed(finalDescription)] }).catch(() => { });
 
-            const buildEmbed = (description) => new Discord.EmbedBuilder()
-                .setColor("Grey")
-                .setAuthor({ name: titleText })
-                .setDescription(description);
-
-            await interaction.editReply({ embeds: [buildEmbed("🎲")] }).catch(() => { });
-            await sleep(600);
-            await interaction.editReply({ embeds: [buildEmbed("🎲 🎲")] }).catch(() => { });
-            await sleep(600);
-            await interaction.editReply({ embeds: [buildEmbed("🎲 🎲 🎲")] }).catch(() => { });
-            await sleep(600);
-            await interaction.editReply({ embeds: [buildEmbed(finalDescription)] }).catch(() => { });
-
-            if (number1 == number2) {
-
-                client.logs.action(`(${interaction.guild.name}) - ${interaction.user.username}: Win luck 🎉`);
-                client.db.prepare('UPDATE members SET levelLuckCommand = ? WHERE guildId = ? AND id = ?').run(level + 1, interaction.guild.id, interaction.user.id);
-
-                if (data[level]?.luckRole) interaction.member.roles.add(data[level].luckRole);
-
-                return await interaction.editReply({ content: `🎉` }).catch(() => { });
-
-            } else return;
-
-        }, client.ws.ping * 3);
-
+        if (number1 === number2) {
+            client.logs.action(`(${guild.name}) - ${interaction.user.username}: Win luck 🎉`);
+            await interaction.member.roles.add(roles[level] ?? roles[0]);
+            client.db.prepare('UPDATE members SET levelLuckCommand = ? WHERE guildId = ? AND id = ?').run(level + 1, guild.id, userId);
+            await interaction.editReply({ content: `🎉` }).catch(() => { });
+        }
     }
 };

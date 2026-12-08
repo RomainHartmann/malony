@@ -1,5 +1,6 @@
-const Discord = require('discord.js');
-module.exports = async (client, guild) => {
+import { EmbedBuilder, escapeMarkdown } from 'discord.js';
+
+export default async (client, guild) => {
 
     client.logs.client(`New guild: ${guild.name} (id: ${guild.id} | members: ${guild.memberCount})`);
     if (!guild || guild.available === false) return;
@@ -9,30 +10,29 @@ module.exports = async (client, guild) => {
         client.logs.db(`Adding guild ${guild.name} (${guild.id}) to database.`);
     }
 
-    const logChannel = await client.channels.cache.get(client.config.channelsOwner.channelLogsEvents);
+    const logChannel = client.channels.cache.get(client.config.channelsOwner.channelLogsEvents);
     if (logChannel) logChannel.send({
         embeds: [
-            new Discord.EmbedBuilder()
+            new EmbedBuilder()
                 .setColor("Grey")
                 .setTitle("Guild create")
-                .setDescription(`${guild.name} (${guild.memberCount} members)`)
+                .setDescription(`${escapeMarkdown(guild.name)} (${guild.memberCount} members)`)
                 .setFooter({ text: `${guild.id} | ${client.guilds.cache.size}th server` })
-                .setThumbnail(guild.iconURL({
-                    dynamic: true
-                }))
+                .setThumbnail(guild.iconURL())
         ]
     }).catch(() => { });
 
-    const guildChannel = guild.channels.cache.filter(c => c.type == Discord.ChannelType.GuildText).find(x => x.position === 0);
+    const helpCmd = client.interactions.get("help");
+    const guildChannel = guild.channels.cache.filter(c => c.type === 0).find(x => x.position === 0);
     if (guildChannel) guildChannel.send({
         embeds: [
-            new Discord.EmbedBuilder()
+            new EmbedBuilder()
                 .setAuthor({ name: client.user.username, iconURL: client.user.displayAvatarURL() })
                 .setTitle("Hey <a:hey:928729890595946507> !")
-                .setDescription(`My prefix is \`/\`\nTo view the list of commands ${client.interactions.get("help").interactionId ? `</help:${client.interactions.get("help").interactionId}>` : "`/help`"}`)
+                .setDescription(`My prefix is \`/\`\nTo view the list of commands ${helpCmd?.interactionId ? `</help:${helpCmd.interactionId}>` : "`/help`"}`)
                 .setThumbnail(client.user.displayAvatarURL())
                 .setColor(client.config.color)
         ]
     }).catch(() => { });
 
-}
+};

@@ -1,37 +1,33 @@
-const Discord = require('discord.js');
-module.exports = {
+import { EmbedBuilder, ApplicationCommandType, ApplicationCommandOptionType } from 'discord.js';
+import { resolveTarget } from '../utils/members.js';
+
+export default {
     name: 'avatar',
     description: 'View avatar of a user',
     category: 'General',
-    type: Discord.ApplicationCommandType.User,
+    type: ApplicationCommandType.User,
     options: [
         {
             name: 'user',
-            type: Discord.ApplicationCommandOptionType.User,
+            type: ApplicationCommandOptionType.User,
             description: 'Which user\'s avatar would you like to see?',
             required: false
         }
     ],
     run: async (client, interaction, language) => {
 
-        const user = interaction.options.getUser('user') || interaction.user;
-        const member = interaction.guild.members.cache.get(user.id);
-        if (!member) return interaction.editReply({
-            embeds: [
-                new Discord.EmbedBuilder()
-                    .setColor(client.config.redcolor)
-                    .setDescription(client.langs("utils", language).userNotFound)
-            ]
+        const { user, member } = resolveTarget(interaction);
+        if (!member) return await interaction.editReply({
+            embeds: [new EmbedBuilder().setColor(client.config.redcolor).setDescription(client.langs("utils", language).userNotFound)]
         });
 
-        interaction.editReply({
+        await interaction.editReply({
             embeds: [
-                new Discord.EmbedBuilder()
-                    .setTitle(client.langs("avatar", language).replace("{user}", member.user.username))
+                new EmbedBuilder()
+                    .setTitle(client.langs("avatar", language).replace("{user}", user.username))
                     .setColor(client.config.color)
-                    .setImage(member.user.displayAvatarURL({ dynamic: true, size: 1024 }))
+                    .setImage(user.displayAvatarURL({ size: 1024 }))
             ]
         });
-
     }
 };

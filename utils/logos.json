@@ -1,12 +1,9 @@
 [
     {
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Logo_of_General_Motors.svg/2058px-Logo_of_General_Motors.svg.png": "General Motors"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Logo_of_General_Motors.svg/960px-Logo_of_General_Motors.svg.png": "General Motors"
     },
     {
         "https://s3-symbol-logo.tradingview.com/delta-air-lines--600.png": "Delta Air Lines"
-    },
-    {
-        "https://w0.peakpx.com/wallpaper/212/569/HD-wallpaper-american-airlines-aa-airline-black-dark-thumbnail.jpg": "American Airlines"
     },
     {
         "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcSHAohC3BuyGuLn-PMrTGPvZuaYQZc0j5UHVAF9KrukSd16XmXn": "Boeing"
@@ -111,9 +108,6 @@
         "https://www.1min30.com/wp-content/uploads/2017/09/Paypal-logo.jpg": "PayPal"
     },
     {
-        "https://electricnews.fr/wp-content/uploads/2016/03/Adobe-Logo.jpg": "Adobe"
-    },
-    {
         "netflix.com": "Netflix"
     },
     {
@@ -189,6 +183,6 @@
         "pepsi.com": "Pepsi"
     },
     {
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Wikipedia_logo_%28svg%29.svg/1250px-Wikipedia_logo_%28svg%29.svg.png": "Wikipedia"
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Wikipedia_logo_%28svg%29.svg/960px-Wikipedia_logo_%28svg%29.svg.png": "Wikipedia"
     }
 ]

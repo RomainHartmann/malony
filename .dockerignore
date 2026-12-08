@@ -1,2 +1,19 @@
-node_modules
-.env
+# Allow-list: ignore everything, then re-include what the bot needs at runtime.
+*
+!package.json
+!package-lock.json
+!.npmrc
+!index.js
+!config.js
+!config.example.js
+!commands/
+!events/
+!interactions/
+!scripts/
+!test/
+!utils/
+# never ship local state
+utils/db/
+utils/datas.json
+**/*.sqlite*
+**/.DS_Store

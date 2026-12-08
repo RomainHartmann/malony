@@ -1,7 +1,18 @@
-require('dotenv').config();
-const Discord = require('discord.js');
-const SQLite = require('better-sqlite3');
-const path = require('path');
+import { GatewayIntentBits, Client } from 'discord.js';
+import path from 'node:path';
+import { loadEnv } from '../utils/env.js';
+import { openDatabase } from '../utils/database.js';
+
+// This script reads the complete member list of every server, which needs the privileged
+// GuildMembers intent. The bot lost it on 2 December 2026: stop here instead of being
+// disconnected by Discord (close code 4014).
+if (!process.argv.includes('--privileged-intent-granted')) {
+    console.error('resyncLuck needs the privileged "Server Members" (GuildMembers) intent, which this bot no longer has.');
+    console.error('Nothing was changed. If the intent is granted again in the Developer Portal, run the script with --privileged-intent-granted.');
+    process.exit(1);
+}
+
+loadEnv();
 
 const APPLY = process.argv.includes('--apply');
 
@@ -11,18 +22,16 @@ const ROLE_TIERS = [
     { name: 'Lucky👑', level: 3 },
 ];
 
-const db = new SQLite(path.join(__dirname, '..', 'utils', 'db', 'db.sqlite'));
-db.pragma('journal_mode = wal');
-db.pragma('synchronous = 2');
+const db = openDatabase(path.join(import.meta.dirname, '..', 'utils', 'db', 'db.sqlite'));
 
 const selectMember = db.prepare('SELECT levelLuckCommand FROM members WHERE guildId = ? AND id = ?');
 const updateLevel = db.prepare('UPDATE members SET levelLuckCommand = ? WHERE guildId = ? AND id = ?');
 const insertMember = db.prepare('INSERT INTO members (id, username, guildId, guildName, usingLuckCommand, levelLuckCommand, messages) VALUES (?, ?, ?, ?, 0, ?, 0)');
 
-const client = new Discord.Client({
+const client = new Client({
     intents: [
-        Discord.GatewayIntentBits.Guilds,
-        Discord.GatewayIntentBits.GuildMembers,
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMembers,
     ],
 });
 
@@ -37,7 +46,7 @@ function computeLevel(member) {
     return max;
 }
 
-client.once(Discord.Events.ClientReady, async () => {
+client.once('clientReady', async () => {
     console.log(`Logged in as ${client.user.tag} — mode: ${APPLY ? 'APPLY' : 'DRY-RUN'}`);
     console.log(`Guilds: ${client.guilds.cache.size}`);
 
